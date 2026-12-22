@@ -1,0 +1,14 @@
+{
+  "name": "nebo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev --test-scheduled",
+    "test": "node --test \"test/*.mjs\""
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": { "wrangler": "^4.176.2" }
+}
