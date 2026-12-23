@@ -78,11 +78,12 @@ export function TimeGrid({ days, hour = 56, week, only }) {
       block = Date.now();
       if (e.type === 'pointercancel') return;
       const q = d.pos;
+      if (d.touch && !d.resize && q.date === d.occ && q.start === d.start) return openSheet('menu', { id: d.id, occ: d.occ });
       if (q.date !== d.occ || q.start !== d.start || q.dur !== d.dur) moveItem(d.id, d.occ, q.date, q.start, q.dur);
     };
     const tm = e => { if (drag.current?.on) e.preventDefault(); };
     const click = e => { if (Date.now() - block < 400) { e.stopPropagation(); e.preventDefault(); } };
-    const menu = e => e.target.closest('.ev') && e.preventDefault();
+    const menu = e => { const ev = e.target.closest('.ev'); if (!ev) return; e.preventDefault(); if (!drag.current && Date.now() - block > 1000) openSheet('menu', { id: ev.dataset.id, occ: ev.dataset.occ }); };
     el.addEventListener('pointerdown', down); addEventListener('pointermove', onMove, { passive: false }); addEventListener('pointerup', end); addEventListener('pointercancel', end);
     el.addEventListener('touchmove', tm, { passive: false }); el.addEventListener('click', click, true); el.addEventListener('contextmenu', menu);
     return () => { clearTimeout(hold); removeEventListener('pointermove', onMove); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); };

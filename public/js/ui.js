@@ -7,6 +7,16 @@ export const COLORS = { dawn: 'Рассвет', noon: 'Полдень', sun: 'С
 export const cx = (...a) => a.filter(Boolean).join(' ');
 export const Icon = ({ n, size = 22 }) => html`<svg class="i" data-n=${n} width=${size} height=${size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" dangerouslySetInnerHTML=${{ __html: icons[n] || '' }} />`;
 
+// Долгое нажатие (на компьютере правая кнопка). Клик после него не срабатывает.
+let press = null, held = 0, fired = false;
+export const holdable = fn => ({
+  onPointerDown: e => { fired = false; if (e.button || e.pointerType === 'mouse') return; clearTimeout(press?.t); press = { x: e.clientX, y: e.clientY, t: setTimeout(() => { press = null; fired = true; held = Date.now(); navigator.vibrate?.(10); fn(); }, 450) }; },
+  onPointerMove: e => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 9) { clearTimeout(press.t); press = null; } },
+  onPointerUp: () => { clearTimeout(press?.t); press = null; if (fired) { fired = false; held = Date.now(); } }, onPointerCancel: () => { clearTimeout(press?.t); press = null; },
+  onClickCapture: e => { if (Date.now() - held < 500) { e.stopPropagation(); e.preventDefault(); } },
+  onContextMenu: e => { e.preventDefault(); if (!press && Date.now() - held > 1500) fn(); },
+});
+
 const stack = [];
 export function Sheet({ title, onClose, children, foot, wide, full }) {
   const ref = useRef(), close = useRef(onClose); close.current = onClose;

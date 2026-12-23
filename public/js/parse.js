@@ -74,7 +74,7 @@ export function parseQuick(text, base = todayStr(), now = nowMin(), todayDate = 
   // длительность
   let hasDur = false;
   const dur = v => { r.dur = Math.max(5, Math.min(1440, v)); hasDur = true; };
-  take('на\\s+полчаса', () => dur(30)) || take('на\\s+полтора\\s+часа', () => dur(90))
+  take('на\\s+(\\d+)\\s*(?:час[а-яё]*|ч)\\s+(\\d{1,2})\\s*(?:минут[а-яё]*|мин)', m => dur(+m[1] * 60 + +m[2])) || take('на\\s+полчаса', () => dur(30)) || take('на\\s+полтора\\s+часа', () => dur(90))
     || take('на\\s+(?:(\\d+)\\s*)?(час[а-яё]*|ч|минут[а-яё]*|мин)', m => dur(span(m[1] ? +m[1] : 1, m[2])));
 
   // время

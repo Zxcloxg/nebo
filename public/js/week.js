@@ -1,4 +1,4 @@
-import { html, useRef, useLayoutEffect, Icon, MoodArt, cx } from './ui.js';
+import { html, useRef, useLayoutEffect, Icon, holdable, cx } from './ui.js';
 import { itemsOn, isDone, openSheet, settings, go, get, isHer } from './store.js';
 import { today, add, dow, weekStart, DAYS, DAYS_SHORT, parts, MONTHS_OF, nice, nowMin } from './dates.js';
 import { TimeGrid } from './grid.js';
@@ -11,7 +11,7 @@ export function Week({ w, ours }) {
   useLayoutEffect(() => {
     const el = ref.current, cols = el.querySelectorAll('.week-head > div'), i = Math.max(0, days.indexOf(t));
     const first = days.includes(t) ? Math.max(0, Math.min(...days.flatMap(d => itemsOn(d)).filter(x => x.start != null).map(x => x.start), nowMin()) / 60 - settings().from) : 0;
-    el.scrollLeft = cols[i].offsetLeft - 46; el.scrollTop = Math.max(0, first * 52 - 20);
+    el.scrollLeft = cols[i].offsetLeft - 50; el.scrollTop = Math.max(0, first * 52 - 20);
   }, [w]);
   const to = d => go(`week${ours ? '-ours' : ''}-${d}`), keep = i => !ours || i.shared, max = isHer() ? 2 : 4;
   return html`<main class="week-page">
@@ -21,7 +21,7 @@ export function Week({ w, ours }) {
     <div class="week-scroll" ref=${ref} tabindex="0" aria-label="Расписание недели">
       <div class="week-head"><i class="corner"></i>${days.map((d, i) => { const l = itemsOn(d).filter(x => x.start == null && keep(x)); return html`<div class=${cx(d === t && 'is-today')}>
         <button class="wd" onClick=${() => goDay(d)} aria-label=${`${DAYS[i]}, ${nice(d)}`}><small>${DAYS_SHORT[i]}</small><b>${parts(d).d}</b></button>
-        ${l.slice(0, max).map(x => html`<button class=${cx('chip', 'c-' + x.color, isDone(x.id, d) && 'done')} onClick=${() => openSheet('peek', { id: x.id, occ: d })}>${x.title}</button>`)}
+        ${l.slice(0, max).map(x => html`<button class=${cx('chip', 'c-' + x.color, isDone(x.id, d) && 'done')} ...${holdable(() => openSheet('menu', { id: x.id, occ: d }))} onClick=${() => openSheet('peek', { id: x.id, occ: d })}>${x.title}</button>`)}
         ${l.length > max && html`<button class="more-n" onClick=${() => goDay(d)}>ещё ${l.length - max}</button>`}</div>`; })}</div>
       <${TimeGrid} days=${days} hour=${52} week only=${ours} key=${w + (ours ? 'o' : '')} />
     </div></main>`;

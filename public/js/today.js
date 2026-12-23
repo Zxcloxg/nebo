@@ -1,4 +1,4 @@
-import { html, useState, Icon, Check, MoodArt, MOODS, cx } from './ui.js';
+import { html, useState, holdable, Icon, Check, MoodArt, MOODS, cx } from './ui.js';
 import { S, all, get, itemsOn, overdue, someday, isDone, toggleDone, put, del, uid, openSheet, go, newLetters, settings, patch, toast, isHer } from './store.js';
 import { today, add, dow, weekStart, DAYS, DAYS_SHORT, parts, nice, niceRel, niceDur, hm, diff, count, DAY_FORMS, nowMin, plural } from './dates.js';
 import { nextYearly } from './recur.js';
@@ -34,7 +34,7 @@ const guess = t => { const k = ['noon', 'dawn', 'dusk', 'sunset', 'meadow', 'sun
 export const Task = ({ it, date, late }) => {
   const done = isDone(it.id, date), left = it.steps?.length;
   return html`<li class=${cx('task', 'c-' + it.color, done && 'done')}><${Check} on=${done} label=${it.title} onClick=${() => finishItem(it.id, date)} />
-    <button class="task-t" onClick=${() => openSheet('peek', { id: it.id, occ: date })}>${it.title}${(late || left > 0) && html`<small>${late ? niceRel(date) : `${it.steps.filter(s => s.done).length} из ${left}`}</small>`}${it.shared ? html`<${Icon} n="heart" size="15" />` : ''}</button>
+    <button class="task-t" ...${holdable(() => openSheet('menu', { id: it.id, occ: date }))} onClick=${() => openSheet('peek', { id: it.id, occ: date })}>${it.title}${(late || left > 0) && html`<small>${late ? niceRel(date) : `${it.steps.filter(s => s.done).length} из ${left}`}</small>`}${it.shared ? html`<${Icon} n="heart" size="15" />` : ''}</button>
     ${late && html`<button class="link" onClick=${() => patch(it.id, { date: today() })}>На сегодня</button>`}</li>`;
 };
 

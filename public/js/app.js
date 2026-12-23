@@ -4,6 +4,7 @@ import { Together, SpotSheet, PickSheet, CoupleSheet } from './together.js';
 import { Places } from './map.js';
 import { Capsule, capsuleYear } from './capsule.js';
 import { Look } from './look.js';
+import { MenuSheet, CopySheet } from './copy.js';
 import { SCENES, scene } from './scenes.js';
 import { photo } from './photos.js';
 import { today, weekStart, parts, nowMin } from './dates.js';
@@ -17,7 +18,7 @@ import { More, Habits, HabitSheet, Dates, DateSheet, Wishes, WishSheet, Letters,
 import { Author } from './author.js';
 import { refresh } from './push.js';
 
-const SHEETS = { item: ItemEditor, peek: ItemPeek, mood: MoodSheet, note: NoteSheet, habit: HabitSheet, date: DateSheet, wish: WishSheet, letter: LetterSheet, spot: SpotSheet, pick: PickSheet, couple: CoupleSheet, ask: p => html`<${Ask} ...${p} onClose=${closeSheet} />` };
+const SHEETS = { item: ItemEditor, peek: ItemPeek, mood: MoodSheet, note: NoteSheet, habit: HabitSheet, date: DateSheet, wish: WishSheet, letter: LetterSheet, spot: SpotSheet, pick: PickSheet, couple: CoupleSheet, menu: MenuSheet, copy: CopySheet, ask: p => html`<${Ask} ...${p} onClose=${closeSheet} />` };
 const NAV = [['today', 'sun', 'Сегодня'], ['week', 'calendar-range', 'Неделя'], ['month', 'calendar-days', 'Месяц'], ['notes', 'notebook-pen', 'Заметки'], ['more', 'ellipsis', 'Ещё']];
 const NAV_HIS = [['week', 'calendar-range', 'Неделя'], ['month', 'calendar-days', 'Месяц'], ['together', 'heart-handshake', 'Вместе'], ['letters', 'mail', 'Записки'], ['options', 'settings', 'Настройки']];
 const HIS = { together: Together, map: Places, letters: Author, options: Settings, look: Look };
@@ -86,7 +87,15 @@ function App() {
     ${Sh && html`<${Sh} key=${S.sheet.key} ...${S.sheet.props} />`}${toast}`;
 }
 
+// В приложении на айфоне страница иногда короче экрана на высоту строки состояния: закрываем эту полосу меню
+function fit() {
+  const r = document.documentElement, app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const full = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height), gap = Math.round(full - innerHeight);
+  if (app && navigator.standalone !== undefined && gap > 10 && gap < 90) { r.dataset.gap = '1'; r.style.setProperty('--gap', gap + 'px'); } else { delete r.dataset.gap; r.style.removeProperty('--gap'); }
+}
+
 async function start() {
+  fit(); addEventListener('resize', fit);
   if (DEMO) seedDemo(); else load();
   paint();
   render(html`<${App} />`, document.getElementById('app'));

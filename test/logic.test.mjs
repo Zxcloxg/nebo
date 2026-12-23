@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseQuick } from '../public/js/parse.js';
 import { occurs, dueReminders, shiftSeries, normalize, nextYearly, milestone, nextMilestone } from '../public/js/recur.js';
+import { parseDur } from '../public/js/dates.js';
 import { sunTimes, moonPhase, altitude } from '../public/js/sky.js';
 
 const T = '2026-12-22'; // вторник
@@ -76,4 +77,9 @@ test('дни вместе', () => {
   assert.equal(milestone('2026-09-14', T), null);
   assert.equal(milestone('2024-02-29', '2026-02-28'), '2 года');
   assert.equal(nextMilestone('2026-09-14', T).text, '100 дней');
+});
+
+test('длительность словами', () => {
+  for (const [s, v] of [['8 ч', 480], ['8', 480], ['90', 90], ['1 ч 20 мин', 80], ['1:20', 80], ['1,5', 90], ['1.5 часа', 90], ['45 мин', 45], ['2ч30', 150], ['полчаса', 30], ['полтора часа', 90], ['7 часов 15 минут', 435], ['', null], ['0', null], ['30 ч', null], ['abc', null]]) assert.equal(parseDur(s), v, s);
+  eq('завтра в 9 смена на 8 часов 30 минут', { title: 'Смена', start: 540, dur: 510 });
 });

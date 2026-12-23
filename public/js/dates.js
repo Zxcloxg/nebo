@@ -34,6 +34,17 @@ export const niceRel = (s, t = today()) => {
   if (n === -1) return 'вчера';
   return `${DAYS_SHORT[dow(s)].toLowerCase()}, ${nice(s)}`;
 };
+// Длительность словами: «8 ч», «1 ч 20 мин», «1:20», «1,5», «90». Без единиц до 12 считаем часами.
+export function parseDur(text) {
+  const s = text.trim().toLowerCase().replace(',', '.'); let m, v = null;
+  if (s === 'полчаса') v = 30;
+  else if (/^полтора/.test(s)) v = 90;
+  else if ((m = s.match(/^(\d{1,2}):(\d{2})$/))) v = +m[1] * 60 + +m[2];
+  else if ((m = s.match(/^(\d+(?:\.\d+)?)\s*ч[а-я]*\.?(?:\s*(\d{1,2})\s*(?:м[а-я]*\.?)?)?$/))) v = +m[1] * 60 + +(m[2] || 0);
+  else if ((m = s.match(/^(\d+)\s*м[а-я]*\.?$/))) v = +m[1];
+  else if (/^\d+(\.\d+)?$/.test(s)) v = +s <= 12 ? +s * 60 : +s;
+  return v != null && Math.round(v) >= 5 && v <= 1440 ? Math.round(v) : null;
+}
 export const niceDur = m => {
   const h = Math.floor(m / 60), r = m % 60;
   return [h && `${h} ч`, r && `${r} мин`].filter(Boolean).join(' ') || '0 мин';

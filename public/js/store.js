@@ -166,6 +166,6 @@ export function seedDemo(role = 'her') {
 }
 
 // ── открытые листы и переходы ──
-export const openSheet = (type, props = {}) => { S.sheet = { type, props, key: uid() }; changed(); };
+export const openSheet = (type, props = {}) => { S.toast = null; S.sheet = { type, props, key: uid() }; changed(); };
 export const closeSheet = () => { S.sheet = null; changed(); };
 export const go = h => { location.hash = h; };

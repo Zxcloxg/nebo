@@ -1,7 +1,7 @@
 // Офлайн-копия сайта и уведомления.
-const CACHE = 'nebo-3';
+const CACHE = 'nebo-4';
 const SHELL = ['/', '/css/app.css', '/vendor/preact.js', '/manifest.webmanifest', '/icons/icon-192.png',
-  ...['app', 'author', 'capsule', 'cities', 'dates', 'editor', 'grid', 'icons', 'look', 'map', 'month', 'more', 'notes', 'parse', 'photopick', 'photos', 'push', 'recur', 'scenes', 'sky', 'sound', 'store', 'today', 'together', 'ui', 'week'].map(n => `/js/${n}.js`),
+  ...['app', 'author', 'capsule', 'cities', 'copy', 'dates', 'editor', 'grid', 'icons', 'look', 'map', 'month', 'more', 'notes', 'parse', 'photopick', 'photos', 'push', 'recur', 'scenes', 'sky', 'sound', 'store', 'today', 'together', 'ui', 'week'].map(n => `/js/${n}.js`),
   ...['onest-cyrillic', 'onest-latin', 'unbounded-cyrillic', 'unbounded-latin'].map(n => `/fonts/${n}.woff2`)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
